@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Souf Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style id="mainStyle">
+  :root{
+    --bg: #F6EFE4;
+    --surface: #FFFCF6;
+    --surface-sunken: #EFE4D3;
+    --line: #E2D2B8;
+    --ink: #2B2018;
+    --ink-soft: #6B5D4E;
+    --terracotta: #A8462E;
+    --terracotta-soft: #C97956;
+    --gold: #B3862E;
+    --gold-soft: #E7C077;
+    --teal: #3F5C52;
+    --teal-soft: #A9C4B8;
+    --rose: #9C4A56;
+    --focus: #7A5CB0;
+    --shadow: 0 1px 2px rgba(43,32,24,.06), 0 6px 20px -8px rgba(43,32,24,.18);
+    --radius-s: 10px;
+    --radius-m: 16px;
+    --radius-l: 22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #1C1611;
+      --surface: #241C16;
+      --surface-sunken: #2E241C;
+      --line: #3D3025;
+      --ink: #F1E7D8;
+      --ink-soft: #B7A791;
+      --terracotta: #E08862;
+      --terracotta-soft: #C97956;
+      --gold: #E3B85E;
+      --gold-soft: #C99A46;
+      --teal: #8FB3A2;
+      --teal-soft: #4C6B5D;
+      --rose: #D48A93;
+      --focus: #A78FDB;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -10px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg: #1C1611;
+    --surface: #241C16;
+    --surface-sunken: #2E241C;
+    --line: #3D3025;
+    --ink: #F1E7D8;
+    --ink-soft: #B7A791;
+    --terracotta: #E08862;
+    --terracotta-soft: #C97956;
+    --gold: #E3B85E;
+    --gold-soft: #C99A46;
+    --teal: #8FB3A2;
+    --teal-soft: #4C6B5D;
+    --rose: #D48A93;
+    --focus: #A78FDB;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -10px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Karla", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:"Fraunces", Georgia, serif; text-wrap:balance; margin:0; }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  button{ font-family:inherit; }
+  :focus-visible{ outline: 2.5px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- shell ---------- */
+  .app{ max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  .topbar{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:16px; flex-wrap:wrap; margin-bottom:22px;
+  }
+  .brand{ display:flex; flex-direction:column; gap:2px; }
+  .brand .eyebrow{
+    font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--terracotta); font-weight:600;
+  }
+  .brand h1{ font-size: clamp(26px, 4vw, 34px); font-weight:600; }
+  .save-state{
+    font-size:12.5px; color: var(--ink-soft); display:flex; align-items:center; gap:6px;
+    min-height: 18px;
+  }
+  .save-dot{ width:6px; height:6px; border-radius:50%; background: var(--teal-soft); }
+  .save-dot.saving{ background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse{ 50%{ opacity:.35; } }
+
+  /* mode switch */
+  .mode-switch{
+    display:inline-flex; background: var(--surface-sunken); border-radius: 999px;
+    padding: 4px; gap:2px; border:1px solid var(--line);
+  }
+  .mode-switch button{
+    border:none; background:transparent; padding:8px 16px; border-radius:999px;
+    font-size:13.5px; font-weight:600; color:var(--ink-soft); cursor:pointer;
+    transition: background .15s, color .15s;
+  }
+  .mode-switch button.active{ background: var(--terracotta); color: var(--surface); }
+  .mode-switch button:not(.active):hover{ color: var(--ink); }
+
+  /* day rail */
+  .day-rail{
+    display:flex; gap:8px; overflow-x:auto; padding: 4px 2px 14px;
+    margin-bottom: 6px; border-bottom: 1px solid var(--line);
+  }
+  .day-chip{
+    flex: 0 0 auto; border:1px solid var(--line); background:var(--surface);
+    border-radius: var(--radius-s); padding: 9px 14px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px;
+    transition: border-color .15s, transform .1s;
+  }
+  .day-chip:hover{ border-color: var(--terracotta-soft); }
+  .day-chip .d{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+  .day-chip .n{ font-family:"Fraunces"; font-size:17px; font-weight:600; }
+  .day-chip .ring{ width:6px; height:6px; border-radius:50%; margin-top:1px; }
+  .day-chip.active{ border-color: var(--terracotta); background: color-mix(in srgb, var(--terracotta) 10%, var(--surface)); box-shadow: var(--shadow); }
+  .day-chip.active .d{ color: var(--terracotta); }
+
+  /* week summary strip */
+  .summary{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 26px;
+  }
+  .stat{
+    background: var(--surface); border:1px solid var(--line); border-radius: var(--radius-m);
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .stat .label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:6px; }
+  .stat .value{ font-family:"Fraunces"; font-size:22px; font-weight:600; color:var(--terracotta); }
+  .stat .value .unit{ font-size:13px; color:var(--ink-soft); font-family:"Karla"; }
+
+  /* grid of cards */
+  .grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
+  .card{
+    background: var(--surface); border:1px solid var(--line); border-radius: var(--radius-l);
+    padding: 20px; box-shadow: var(--shadow); display:flex; flex-direction:column; gap:12px;
+  }
+  .card.wide{ grid-column: 1 / -1; }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .card-head h3{ font-size:16.5px; font-weight:600; }
+  .card-head .icon{
+    width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    font-size:15px; flex-shrink:0;
+  }
+  .icon.goals{ background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--gold); }
+  .icon.budget{ background: color-mix(in srgb, var(--teal) 22%, transparent); color: var(--teal); }
+  .icon.mind{ background: color-mix(in srgb, var(--focus) 22%, transparent); color: var(--focus); }
+  .icon.body{ background: color-mix(in srgb, var(--rose) 22%, transparent); color: var(--rose); }
+  .icon.well{ background: color-mix(in srgb, var(--terracotta) 22%, transparent); color: var(--terracotta); }
+  .icon.grow{ background: color-mix(in srgb, var(--terracotta-soft) 26%, transparent); color: var(--terracotta-soft); }
+  .icon.score{ background: color-mix(in srgb, var(--gold-soft) 30%, transparent); color: var(--gold); }
+  .icon.cycle{ background: color-mix(in srgb, var(--rose) 22%, transparent); color: var(--rose); }
+
+  .hint{ font-size:12.5px; color:var(--ink-soft); margin-top:-6px; }
+
+  textarea, input[type=text], input[type=number]{
+    width:100%; border:1px solid var(--line); background:var(--surface-sunken);
+    border-radius: var(--radius-s); padding:9px 11px; color:var(--ink);
+    font-family:"Karla"; font-size:14px; resize:vertical;
+  }
+  textarea{ min-height:64px; line-height:1.45; }
+  textarea::placeholder, input::placeholder{ color: var(--ink-soft); opacity:.8; }
+
+  /* goals list */
+  .goal-row{ display:flex; align-items:center; gap:9px; }
+  .goal-row input[type=text]{ flex:1; }
+  .checkbox{
+    width:20px; height:20px; border-radius:6px; border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+    background: var(--surface-sunken); transition: background .12s, border-color .12s;
+  }
+  .checkbox.checked{ background: var(--teal); border-color: var(--teal); color: var(--surface); }
+  .goal-row.done input[type=text]{ text-decoration: line-through; color: var(--ink-soft); }
+  .remove-goal{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:15px; padding:2px 6px; border-radius:6px; }
+  .remove-goal:hover{ background: var(--surface-sunken); color: var(--terracotta); }
+  .add-goal{
+    align-self:flex-start; background:none; border:1px dashed var(--line); color:var(--ink-soft);
+    border-radius: var(--radius-s); padding:7px 12px; font-size:13px; cursor:pointer; margin-top:2px;
+  }
+  .add-goal:hover{ border-color: var(--terracotta-soft); color: var(--terracotta); }
+
+  /* budget */
+  .budget-row{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  .field-label{ font-size:12px; color:var(--ink-soft); margin-bottom:4px; display:block; }
+
+  /* pickers (mood / energy / scale) */
+  .picker{ display:flex; gap:8px; flex-wrap:wrap; }
+  .pick{
+    border:1px solid var(--line); background:var(--surface-sunken); border-radius: var(--radius-s);
+    padding:8px 10px; font-size:19px; cursor:pointer; line-height:1; min-width:42px; text-align:center;
+    transition: border-color .12s, transform .08s;
+  }
+  .pick:hover{ transform: translateY(-1px); }
+  .pick.sel{ border-color: var(--terracotta); background: color-mix(in srgb, var(--terracotta) 14%, var(--surface)); }
+
+  .scale{ display:flex; gap:6px; }
+  .scale .pick{ font-size:14px; font-family:"IBM Plex Mono"; font-weight:600; min-width:36px; padding:8px 0; }
+  .scale .pick.sel{ color: var(--terracotta); }
+
+  /* footer / mode note */
+  .mode-note{
+    font-size:13px; color: var(--ink-soft); border-left:3px solid var(--gold-soft);
+    padding: 4px 0 4px 12px; margin-bottom: 4px;
+  }
+
+  .settings-toggle{
+    display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); cursor:pointer;
+    margin-top: 30px; user-select:none;
+  }
+  .switch{
+    width:34px; height:19px; border-radius:999px; background:var(--surface-sunken); border:1px solid var(--line);
+    position:relative; flex-shrink:0; transition: background .15s;
+  }
+  .switch::after{
+    content:""; position:absolute; width:14px; height:14px; border-radius:50%; background:var(--ink-soft);
+    top:1.5px; left:2px; transition: left .15s, background .15s;
+  }
+  .switch.on{ background: color-mix(in srgb, var(--teal) 40%, var(--surface-sunken)); }
+  .switch.on::after{ left:16px; background: var(--teal); }
+
+  ::-webkit-scrollbar{ height:8px; width:8px; }
+  ::-webkit-scrollbar-thumb{ background: var(--line); border-radius:8px; }
+
+  @media (max-width: 560px){
+    .summary{ grid-template-columns: repeat(2,1fr); }
+    .budget-row{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="app" id="bodySkeleton">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="eyebrow">Souf Studio · Life Management Planner</span>
+      <h1 id="greeting">Your week, gently held</h1>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+      <div class="mode-switch" id="modeSwitch">
+        <button data-mode="work" class="active">Workweek</button>
+        <button data-mode="personal">Personal week</button>
+      </div>
+      <div class="save-state"><span class="save-dot" id="saveDot"></span><span id="saveLabel">Saved</span></div>
+    </div>
+  </div>
+
+  <div class="day-rail" id="dayRail"></div>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="mode-note" id="modeNote"></div>
+
+  <div class="grid" id="cardGrid"></div>
+
+  <label class="settings-toggle" id="cycleToggleRow">
+    <span class="switch" id="cycleSwitch"></span>
+    Show cycle tracker add-on
+  </label>
+
+</div>
+
+<script id="mainScript">
+/* ============ constants ============ */
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const MOODS = ["😴","😔","😐","🙂","😄"];
+const ENERGY = ["🪫","🔋","🔋🔋","🔋🔋🔋"];
+const CYCLE_PHASES = ["—","Menstrual","Follicular","Ovulation","Luteal"];
+
+const MODE_COPY = {
+  work: {
+    greeting: "Your work week, gently held",
+    note: "Workweek mode — built for tasks, focus and the money that funds it. One thing done well beats five things half-done.",
+    goalsLabel: "Today's goals",
+    goalsHint: "Small and specific beats big and vague. Add as many or as few as feel doable.",
+    goalsPlaceholder: "e.g. Reply to the two priority emails"
+  },
+  personal: {
+    greeting: "Your personal week, gently held",
+    note: "Personal mode — space for rest, relationships and the things that are just for you.",
+    goalsLabel: "Today's intentions",
+    goalsHint: "These don't have to be productive. Rest counts.",
+    goalsPlaceholder: "e.g. Call mom, 20 min walk, do nothing for a bit"
+  }
+};
+
+/* ============ state ============ */
+function defaultDay(){
+  return {
+    goals: [{text:"", done:false}],
+    budgetIn: "", budgetOut: "", budgetNote: "",
+    wentWell: "", improve: "",
+    mood: null, moodNote: "",
+    energy: null, sleepHrs: "",
+    score: null,
+    cyclePhase: 0
+  };
+}
+function defaultState(){
+  const s = { mode:"personal", activeDay:0, showCycle:false, work:{}, personal:{} };
+  DAYS.forEach((_,i)=>{ s.work[i]=defaultDay(); s.personal[i]=defaultDay(); });
+  return s;
+}
+
+window.__SEED_STATE__ = null;
+let state = window.__SEED_STATE__ ? JSON.parse(JSON.stringify(window.__SEED_STATE__)) : defaultState();
+
+/* ============ persistence (artifact capability) ============ */
+let artifactApi = null;
+let pendingPublish = null;
+async function initArtifact(){
+  try{
+    if(window.claude && window.claude.use){
+      artifactApi = await window.claude.use("artifact");
+    }
+  }catch(e){ artifactApi = null; }
+}
+function scheduleSave(){
+  setSaveState("saving");
+  clearTimeout(pendingPublish);
+  pendingPublish = setTimeout(doPublish, 900);
+}
+async function doPublish(){
+  if(!artifactApi){ setSaveState("local"); return; }
+  try{
+    const html = buildFullDocument(state);
+    await artifactApi.publish(html);
+    setSaveState("saved");
+  }catch(e){
+    setSaveState("local");
+  }
+}
+function setSaveState(kind){
+  const dot = document.getElementById("saveDot");
+  const label = document.getElementById("saveLabel");
+  if(kind==="saving"){ dot.classList.add("saving"); label.textContent = "Saving…"; }
+  else if(kind==="saved"){ dot.classList.remove("saving"); label.textContent = "Saved"; }
+  else { dot.classList.remove("saving"); label.textContent = "Saved on this device"; }
+}
+// Captured once at load, straight from our own <style>/<script> tags — never
+// from document.documentElement.outerHTML, which would also pick up
+// injected runtime scripts and viewer-session DOM state.
+const BODY_SKELETON = document.getElementById("bodySkeleton").outerHTML;
+
+function buildFullDocument(currentState){
+  const styleTag = document.getElementById("mainStyle").outerHTML;
+  // Matches the whole seed-assignment line regardless of what it currently
+  // holds (null on first publish, or a previous state blob after that),
+  // since JSON.stringify never emits a literal newline.
+  // If any field's text ever contains a literal "</script" (however
+  // unlikely), it must not be allowed to prematurely close the saved
+  // <script> tag — escape it so the browser's HTML parser can't see it as
+  // a closing tag, while JS's own "\/" escape restores the original text
+  // the next time this line runs.
+  const seedJson = JSON.stringify(currentState).replace(/<\/script/gi, "<\\/script");
+  const rawScript = document.getElementById("mainScript").textContent
+    .replace(/^window\.__SEED_STATE__ = .*;$/m, "window.__SEED_STATE__ = " + seedJson + ";");
+  return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n"
+    + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+    + "<title>Souf Planner</title>\n"
+    + "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n"
+    + "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap\">\n"
+    + styleTag
+    + "\n</head>\n<body>\n"
+    + BODY_SKELETON
+    + "\n<script id=\"mainScript\">" + rawScript + "<\/script>\n</body>\n</html>";
+}
+
+/* ============ rendering ============ */
+function el(tag, attrs, children){
+  const e = document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    if(k==="class") e.className = attrs[k];
+    else if(k==="html") e.innerHTML = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  (children||[]).forEach(c=> c && e.appendChild(c));
+  return e;
+}
+
+function currentDay(){ return state[state.mode][state.activeDay]; }
+
+function dayScoreDot(dayObj){
+  if(dayObj.score===null) return "var(--line)";
+  if(dayObj.score>=4) return "var(--teal)";
+  if(dayObj.score>=2) return "var(--gold)";
+  return "var(--terracotta)";
+}
+
+function renderTopbar(){
+  document.getElementById("greeting").textContent = MODE_COPY[state.mode].greeting;
+  document.querySelectorAll("#modeSwitch button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.mode===state.mode);
+  });
+  document.getElementById("modeNote").textContent = MODE_COPY[state.mode].note;
+}
+
+function renderDayRail(){
+  const rail = document.getElementById("dayRail");
+  rail.innerHTML = "";
+  DAYS.forEach((d,i)=>{
+    const dayObj = state[state.mode][i];
+    const chip = el("div", {class:"day-chip"+(i===state.activeDay?" active":"")});
+    chip.appendChild(el("span",{class:"d"},[document.createTextNode(d)]));
+    chip.appendChild(el("span",{class:"n"},[document.createTextNode(String(i+1))]));
+    const ring = el("span",{class:"ring", style:"background:"+dayScoreDot(dayObj)});
+    chip.appendChild(ring);
+    chip.addEventListener("click", ()=>{ state.activeDay=i; renderAll(); });
+    rail.appendChild(chip);
+  });
+}
+
+function renderSummary(){
+  const wk = state[state.mode];
+  const days = Object.values(wk);
+  const scored = days.filter(d=>d.score!==null);
+  const avgScore = scored.length ? (scored.reduce((a,d)=>a+d.score,0)/scored.length).toFixed(1) : "—";
+  const goalsTotal = days.reduce((a,d)=>a+d.goals.filter(g=>g.text.trim()!=="").length,0);
+  const goalsDone = days.reduce((a,d)=>a+d.goals.filter(g=>g.done && g.text.trim()!=="").length,0);
+  const netIn = days.reduce((a,d)=>a+(parseFloat(d.budgetIn)||0),0);
+  const netOut = days.reduce((a,d)=>a+(parseFloat(d.budgetOut)||0),0);
+  const checkins = days.filter(d=>d.mood!==null).length;
+
+  const stats = [
+    ["Week score", avgScore + (avgScore!=="—" ? " <span class='unit'>/5</span>" : "")],
+    ["Goals moved", goalsDone + " <span class='unit'>of "+goalsTotal+"</span>"],
+    ["Net this week", "€" + (netIn-netOut).toFixed(0) + " <span class='unit'>net</span>"],
+    ["Check-ins logged", checkins + " <span class='unit'>of 7 days</span>"]
+  ];
+  const wrap = document.getElementById("summary");
+  wrap.innerHTML = "";
+  stats.forEach(([label,val])=>{
+    wrap.appendChild(el("div",{class:"stat"},[
+      el("div",{class:"label"},[document.createTextNode(label)]),
+      el("div",{class:"value mono", html: val})
+    ]));
+  });
+}
+
+function mkCard(iconClass, iconGlyph, title){
+  const card = el("div", {class:"card"});
+  const head = el("div",{class:"card-head"},[
+    (()=>{ const h=el("h3",null,[document.createTextNode(title)]); return h; })()
+  ]);
+  const icon = el("div",{class:"icon "+iconClass},[document.createTextNode(iconGlyph)]);
+  head.insertBefore(icon, head.firstChild);
+  card.appendChild(head);
+  return card;
+}
+
+function renderGoalsCard(day, copy){
+  const card = mkCard("goals","✓", copy.goalsLabel);
+  card.appendChild(el("div",{class:"hint"},[document.createTextNode(copy.goalsHint)]));
+  day.goals.forEach((g, idx)=>{
+    const row = el("div",{class:"goal-row"+(g.done?" done":"")});
+    const box = el("div",{class:"checkbox"+(g.done?" checked":"")},[document.createTextNode(g.done?"✓":"")]);
+    box.addEventListener("click", ()=>{ g.done = !g.done; scheduleSave(); renderAll(); });
+    row.appendChild(box);
+    const input = el("input",{type:"text", placeholder: copy.goalsPlaceholder, value:g.text});
+    input.addEventListener("input", (e)=>{ g.text = e.target.value; scheduleSave(); updateDotsOnly(); });
+    row.appendChild(input);
+    if(day.goals.length>1){
+      const rm = el("button",{class:"remove-goal"},[document.createTextNode("✕")]);
+      rm.addEventListener("click", ()=>{ day.goals.splice(idx,1); scheduleSave(); renderAll(); });
+      row.appendChild(rm);
+    }
+    card.appendChild(row);
+  });
+  const add = el("button",{class:"add-goal"},[document.createTextNode("+ add another")]);
+  add.addEventListener("click", ()=>{ day.goals.push({text:"",done:false}); scheduleSave(); renderAll(); });
+  card.appendChild(add);
+  return card;
+}
+
+function renderBudgetCard(day){
+  const card = mkCard("budget","€", "Money check-in");
+  const row = el("div",{class:"budget-row"});
+  const inWrap = document.createElement("div");
+  inWrap.appendChild(el("span",{class:"field-label"},[document.createTextNode("In (€)")]));
+  const inInput = el("input",{type:"number", placeholder:"0"});
+  inInput.value = day.budgetIn;
+  inInput.addEventListener("input",(e)=>{ day.budgetIn=e.target.value; scheduleSave(); updateSummaryOnly(); });
+  inWrap.appendChild(inInput);
+  const outWrap = document.createElement("div");
+  outWrap.appendChild(el("span",{class:"field-label"},[document.createTextNode("Out (€)")]));
+  const outInput = el("input",{type:"number", placeholder:"0"});
+  outInput.value = day.budgetOut;
+  outInput.addEventListener("input",(e)=>{ day.budgetOut=e.target.value; scheduleSave(); updateSummaryOnly(); });
+  outWrap.appendChild(outInput);
+  row.appendChild(inWrap); row.appendChild(outWrap);
+  card.appendChild(row);
+  const note = el("textarea",{placeholder:"Any note about today's spending or income"});
+  note.value = day.budgetNote;
+  note.style.minHeight="44px";
+  note.addEventListener("input",(e)=>{ day.budgetNote=e.target.value; scheduleSave(); });
+  card.appendChild(note);
+  return card;
+}
+
+function renderMindCard(day){
+  const card = mkCard("mind","🫶","Mental & emotional check-in");
+  const picker = el("div",{class:"picker"});
+  MOODS.forEach((m,i)=>{
+    const b = el("div",{class:"pick"+(day.mood===i?" sel":"")},[document.createTextNode(m)]);
+    b.addEventListener("click",()=>{ day.mood=i; scheduleSave(); renderAll(); });
+    picker.appendChild(b);
+  });
+  card.appendChild(picker);
+  const note = el("textarea",{placeholder:"What's behind that feeling, if you want to name it"});
+  note.value = day.moodNote;
+  note.addEventListener("input",(e)=>{ day.moodNote=e.target.value; scheduleSave(); });
+  card.appendChild(note);
+  return card;
+}
+
+function renderBodyCard(day){
+  const card = mkCard("body","🌿","Physical check-in");
+  card.appendChild(el("span",{class:"field-label"},[document.createTextNode("Energy")]));
+  const picker = el("div",{class:"picker"});
+  ENERGY.forEach((m,i)=>{
+    const b = el("div",{class:"pick"+(day.energy===i?" sel":"")},[document.createTextNode(m)]);
+    b.addEventListener("click",()=>{ day.energy=i; scheduleSave(); renderAll(); });
+    picker.appendChild(b);
+  });
+  card.appendChild(picker);
+  const sleepWrap = document.createElement("div");
+  sleepWrap.appendChild(el("span",{class:"field-label"},[document.createTextNode("Hours of sleep")]));
+  const sleepInput = el("input",{type:"number", placeholder:"7"});
+  sleepInput.value = day.sleepHrs;
+  sleepInput.addEventListener("input",(e)=>{ day.sleepHrs=e.target.value; scheduleSave(); });
+  sleepWrap.appendChild(sleepInput);
+  card.appendChild(sleepWrap);
+  return card;
+}
+
+function renderWellCard(day){
+  const card = mkCard("well","☀","What went well");
+  const note = el("textarea",{placeholder:"One or two things — big or tiny, both count"});
+  note.value = day.wentWell;
+  note.addEventListener("input",(e)=>{ day.wentWell=e.target.value; scheduleSave(); });
+  card.appendChild(note);
+  return card;
+}
+
+function renderGrowCard(day){
+  const card = mkCard("grow","↻","Room to grow");
+  card.appendChild(el("div",{class:"hint"},[document.createTextNode("Not a failure list — just what you'd like to try differently.")]));
+  const note = el("textarea",{placeholder:"What would help tomorrow go a little easier?"});
+  note.value = day.improve;
+  note.addEventListener("input",(e)=>{ day.improve=e.target.value; scheduleSave(); });
+  card.appendChild(note);
+  return card;
+}
+
+function renderScoreCard(day){
+  const card = mkCard("score","★","Rate your day");
+  card.appendChild(el("div",{class:"hint"},[document.createTextNode("However today felt, on the whole.")]));
+  const scale = el("div",{class:"scale"});
+  [1,2,3,4,5].forEach(n=>{
+    const b = el("div",{class:"pick"+(day.score===n?" sel":"")},[document.createTextNode(String(n))]);
+    b.addEventListener("click",()=>{ day.score = (day.score===n? null : n); scheduleSave(); renderAll(); });
+    scale.appendChild(b);
+  });
+  card.appendChild(scale);
+  return card;
+}
+
+function renderCycleCard(day){
+  const card = mkCard("cycle","◐","Cycle tracker");
+  const picker = el("div",{class:"picker"});
+  CYCLE_PHASES.forEach((p,i)=>{
+    const b = el("div",{class:"pick"+(day.cyclePhase===i?" sel":""), style:"font-size:13px; padding:8px 12px;"},[document.createTextNode(p)]);
+    b.addEventListener("click",()=>{ day.cyclePhase=i; scheduleSave(); renderAll(); });
+    picker.appendChild(b);
+  });
+  card.appendChild(picker);
+  return card;
+}
+
+function renderCards(){
+  const grid = document.getElementById("cardGrid");
+  grid.innerHTML = "";
+  const day = currentDay();
+  const copy = MODE_COPY[state.mode];
+  const goalsCard = renderGoalsCard(day, copy);
+  goalsCard.classList.add("wide");
+  grid.appendChild(goalsCard);
+  grid.appendChild(renderWellCard(day));
+  grid.appendChild(renderGrowCard(day));
+  grid.appendChild(renderMindCard(day));
+  grid.appendChild(renderBodyCard(day));
+  grid.appendChild(renderBudgetCard(day));
+  grid.appendChild(renderScoreCard(day));
+  if(state.showCycle){
+    grid.appendChild(renderCycleCard(day));
+  }
+}
+
+function renderCycleToggle(){
+  const sw = document.getElementById("cycleSwitch");
+  sw.classList.toggle("on", state.showCycle);
+}
+
+function updateDotsOnly(){ renderDayRail(); }
+function updateSummaryOnly(){ renderSummary(); }
+
+function renderAll(){
+  renderTopbar();
+  renderDayRail();
+  renderSummary();
+  renderCards();
+  renderCycleToggle();
+}
+
+/* ============ events ============ */
+document.getElementById("modeSwitch").addEventListener("click",(e)=>{
+  const btn = e.target.closest("button[data-mode]");
+  if(!btn) return;
+  state.mode = btn.dataset.mode;
+  renderAll();
+  scheduleSave();
+});
+document.getElementById("cycleToggleRow").addEventListener("click",()=>{
+  state.showCycle = !state.showCycle;
+  renderCycleToggle();
+  renderCards();
+  scheduleSave();
+});
+
+/* ============ boot ============ */
+initArtifact().then(()=>{ setSaveState(artifactApi ? "saved" : "local"); });
+renderAll();
+</script>
+</head>
+<body>
+</body>
+</html>
