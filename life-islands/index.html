@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My life islands</title>
+<meta name="claude:search" content="An illustrated map of five islands linked by bridges to one central island, each island standing for an area of life: health, work, home and admin, hobbies, and finances. Click an island to open its checklist, rate how that area feels this week and keep notes. Looks like a hand-drawn archipelago or treasure map; also a life wheel, life balance board or personal dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and calm: a personal place to check in on your life
+   IDEA an illustrated sea chart of a small archipelago, the home island in the middle, bridges out to each area
+   PICTURE the map itself: six islands, each with a little landmark, wooden bridges to the hub, a boat on the chosen route
+   COLOUR deep sea blue ground, warm sand and leaf green islands, one flag colour per area
+   TYPE Fredoka for names, Nunito for text
+   LAYOUT laptop: map left (about 60%), island logbook right; phone: title, map, logbook */
+:root{color-scheme:light dark;--sea:light-dark(#2b8fb8,#0c2d45);--sea2:light-dark(#1f7aa3,#08223a);--bg:light-dark(#eaf6fb,#081a29);--ink:light-dark(#10202b,#e8f3f8);--mute:light-dark(#4b6170,#9db5c4);--card:light-dark(#ffffff,#10283b);--line:light-dark(#cfe3ec,#21435b);--sand:#f3dca6;--sand2:#d9b877;--leaf:#5fb36a;--leaf2:#3f8f4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+.top{padding:22px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px}
+.top h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--mute)}
+.score{display:flex;gap:10px;align-items:center;font-weight:700}
+.score b{font:600 34px Fredoka,sans-serif}
+.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 28px;align-items:start}
+.map{position:relative;aspect-ratio:10/7;border-radius:20px;overflow:hidden;background:var(--sea);box-shadow:0 1px 0 var(--line)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;transform:translate(-50%,0);background:var(--card);color:var(--ink);border:2px solid var(--c,#999);border-radius:999px;padding:3px 12px;font:600 15px Fredoka,sans-serif;white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:32px}
+.tag i{font-style:normal;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;color:var(--mute)}
+.tag.on{background:var(--c);color:#fff}.tag.on i{color:#fff}
+.tag:focus-visible,.isl:focus-visible{outline:3px solid #ffd84d;outline-offset:3px}
+.isl{cursor:pointer}
+.isl .glow{opacity:0;transition:opacity .3s}
+.isl.on .glow{opacity:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;position:sticky;top:12px}
+.ph{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.ph .dot{width:42px;height:42px;border-radius:12px;background:var(--c);flex:none;display:grid;place-items:center}
+.ph h2{font-size:30px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.row label{font-weight:700;font-size:15px;margin-right:4px}
+.mood button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 17px Fredoka,sans-serif;cursor:pointer}
+.mood button.sel{background:var(--c);border-color:var(--c);color:#fff}
+h3{font-size:19px;margin:6px 0 8px}
+ul{list-style:none;margin:0 0 10px;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+li input{width:22px;height:22px;accent-color:var(--c);flex:none}
+li span{flex:1;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;color:var(--mute)}
+li .x{border:0;background:none;color:var(--mute);font-size:20px;width:44px;height:36px;cursor:pointer;border-radius:8px}
+li .x:hover{background:var(--line)}
+.add{display:flex;gap:8px;margin-bottom:14px}
+input[type=text],textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.btn{font:600 16px Fredoka,sans-serif;border:0;border-radius:12px;padding:0 18px;min-height:44px;background:var(--c);color:#fff;cursor:pointer;flex:none}
+.btn.ghost{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.empty{color:var(--mute);font-size:15px;padding:6px 0}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;padding:0 max(4vw,16px) 36px}
+.legend button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.legend b{font:600 16px Fredoka,sans-serif;display:block}
+.legend small{color:var(--mute);font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar div{height:100%;background:var(--c)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.boat{animation:bob 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.boat{animation:none}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){.mood label{width:100%}.tag{font-size:13px;padding:2px 8px;min-height:26px;border-width:1.5px}.tag i{display:none}.map{border-radius:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>My life islands</h1><p>Everything starts from the middle. Tap an island to visit it.</p></div>
+  <div class="score" aria-live="polite"><span>Overall this week</span><b id="avg">–</b><span>/ 5</span></div>
+</header>
+<main class="wrap">
+  <div class="map" id="map"><svg id="sea" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Map of five life islands around a central home island"></svg></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<nav class="legend" id="legend" aria-label="All islands"></nav>
+<script>
+{
+const AREAS=[
+ {id:'health',name:'Health',full:'Mental & physical health',c:'#e8505b',x:500,y:100,
+  tasks:['Walk 30 minutes','Lights out by 11','10 min breathing or journaling','Book dentist check-up'],hint:'Body and mind: movement, sleep, rest, check-ups.'},
+ {id:'work',name:'Work',full:'Work & career',c:'#3466e0',x:805,y:262,
+  tasks:['Plan the top 3 for this week','Update CV with recent project','Ask for feedback on last delivery'],hint:'Your job, growth and the next step.'},
+ {id:'home',name:'Home',full:'Home, emails & calendar',c:'#f08c1a',x:705,y:548,
+  tasks:['Inbox to zero (or close)','Review next week’s calendar','Laundry and a quick tidy','Pay attention to that one reply'],hint:'The house, admin, messages and plans.'},
+ {id:'hobby',name:'Hobbies',full:'Hobbies',c:'#cf3f8f',x:295,y:548,
+  tasks:['One evening just for fun','Try something new this month'],hint:'What you do because you love it.'},
+ {id:'money',name:'Finances',full:'Finances',c:'#1f9a6a',x:195,y:262,
+  tasks:['Check balance and recent spending','Move savings on payday','Cancel one unused subscription'],hint:'Budget, savings, bills and goals.'}
+];
+const HUB={x:500,y:372};
+const KEY='life-islands-v1';
+let st={};
+try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+for(const a of AREAS){if(!st[a.id])st[a.id]={mood:0,note:'',tasks:a.tasks.map(t=>({t,d:false})),sample:true}}
+if(!st.sel)st.sel='health';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const byId=id=>AREAS.find(a=>a.id===id);
+
+/* --- landmarks, drawn around 0,0 on top of each island --- */
+const ART={
+ health:c=>`<path d="M-48 8 Q-10 -30 40 8Z" fill="#4c9f58"/><rect x="18" y="-48" width="7" height="44" rx="3" fill="#7a5233"/><circle cx="21" cy="-54" r="22" fill="#3f8f4f"/><circle cx="12" cy="-60" r="12" fill="#5fb36a"/>
+   <path d="M-22 -40c-10-14-30-4-20 12l20 18 20-18c10-16-10-26-20-12z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M-30 -28h6l4-8 5 14 4-6h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ work:c=>`<rect x="-30" y="-78" width="40" height="84" rx="3" fill="${c}"/><rect x="-30" y="-78" width="12" height="84" fill="#000" opacity=".15"/>
+   ${[0,1,2,3,4].map(r=>[0,1].map(k=>`<rect x="${-14+k*12}" y="${-68+r*15}" width="8" height="9" rx="1" fill="#ffe58a"/>`).join('')).join('')}
+   <rect x="14" y="-42" width="26" height="48" rx="3" fill="#2a4fb4"/>${[0,1,2].map(r=>`<rect x="20" y="${-34+r*13}" width="14" height="7" rx="1" fill="#cfe0ff"/>`).join('')}`,
+ home:c=>`<rect x="-34" y="-34" width="52" height="40" fill="#fff3df"/><path d="M-42 -32 L-8 -64 L26 -32Z" fill="${c}"/><rect x="-14" y="-16" width="13" height="22" fill="#8a5a36"/><rect x="2" y="-26" width="11" height="10" fill="#9fd3ff"/>
+   <rect x="30" y="-22" width="4" height="28" fill="#7a5233"/><rect x="24" y="-38" width="22" height="16" rx="4" fill="#2c7fd6"/><path d="M27 -34 l8 6 8 -6" fill="none" stroke="#fff" stroke-width="2"/>
+   <g transform="translate(-60 -52)"><rect width="24" height="24" rx="3" fill="#fff" stroke="#c9531c" stroke-width="2"/><rect width="24" height="7" rx="2" fill="#c9531c"/><text x="12" y="20" font-size="12" text-anchor="middle" font-family="Fredoka" fill="#333">12</text></g>`,
+ hobby:c=>`<path d="M-30 6 L-8 -40 L14 6Z" fill="#f6efe0"/><path d="M-8 -40 L14 6 L2 6Z" fill="#d9ccb0"/><path d="M-8 6 L-8 -16 L2 6Z" fill="#7a5233"/>
+   <path d="M26 -78 l16 18 -16 18 -16 -18z" fill="${c}"/><path d="M26 -78 v36 M10 -60 h32" stroke="#fff" stroke-width="2"/><path d="M26 -42 q-6 16 4 26 q8 10 -2 22" fill="none" stroke="#7a5233" stroke-width="2"/>`,
+ money:c=>`<path d="M-40 -34 L-6 -56 L28 -34Z" fill="${c}"/><rect x="-36" y="-34" width="60" height="6" fill="#178056"/>${[0,1,2,3].map(i=>`<rect x="${-32+i*15}" y="-26" width="7" height="28" fill="#fff6dc"/>`).join('')}<rect x="-40" y="2" width="68" height="6" fill="#178056"/>
+   ${[0,1,2,3].map(i=>`<ellipse cx="44" cy="${4-i*8}" rx="13" ry="5" fill="#f2c230" stroke="#c4931a" stroke-width="2"/>`).join('')}`
+};
+const hubArt=`<rect x="-9" y="-96" width="18" height="90" fill="#fff"/>${[0,1,2].map(i=>`<rect x="-9" y="${-82+i*26}" width="18" height="11" fill="#e8505b"/>`).join('')}<rect x="-13" y="-110" width="26" height="16" rx="3" fill="#31414d"/><circle cy="-102" r="6" fill="#ffd84d"/><path d="M-13 -110 L0 -124 L13 -110Z" fill="#e8505b"/>`;
+
+/* --- the map --- */
+const svg=document.getElementById('sea'),map=document.getElementById('map');
+function island(x,y,rx,ry,glowC){
+  return `<ellipse class="glow" cx="${x}" cy="${y+6}" rx="${rx+22}" ry="${ry+18}" fill="none" stroke="${glowC}" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
+  <ellipse cx="${x}" cy="${y+14}" rx="${rx+14}" ry="${ry+10}" fill="#7fd0e8" opacity=".35"/>
+  <ellipse cx="${x}" cy="${y+8}" rx="${rx}" ry="${ry}" fill="var(--sand2)"/>
+  <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--sand)"/>
+  <ellipse cx="${x-4}" cy="${y-6}" rx="${rx*.78}" ry="${ry*.62}" fill="var(--leaf)"/>
+  <ellipse cx="${x-10}" cy="${y-10}" rx="${rx*.5}" ry="${ry*.32}" fill="#79c783"/>`;
+}
+function bridge(a){
+  const dx=a.x-HUB.x,dy=a.y-HUB.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const x1=HUB.x+ux*95,y1=HUB.y+uy*62,x2=a.x-ux*92,y2=a.y-uy*58;
+  const n=Math.max(4,Math.round(Math.hypot(x2-x1,y2-y1)/16)),px=-uy*13,py=ux*13;
+  let planks='';
+  for(let i=0;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;planks+=`<line x1="${x-px}" y1="${y-py}" x2="${x+px}" y2="${y+py}" stroke="#8a5a36" stroke-width="7" stroke-linecap="round"/>`}
+  return `<g><line x1="${x1}" y1="${y1+8}" x2="${x2}" y2="${y2+8}" stroke="#000" stroke-opacity=".18" stroke-width="28" stroke-linecap="round"/>
+  <line x1="${x1-px}" y1="${y1-py}" x2="${x2-px}" y2="${y2-py}" stroke="#5c3a22" stroke-width="4"/><line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}" stroke="#5c3a22" stroke-width="4"/>${planks}</g>`;
+}
+function drawMap(){
+  let s=0x2f6a;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  let waves='';for(let i=0;i<46;i++){const x=rnd()*1000,y=rnd()*700;waves+=`<path d="M${x} ${y} q8 -6 16 0 q8 6 16 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>`}
+  const sel=byId(st.sel);
+  svg.innerHTML=`<defs><radialGradient id="g" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="var(--sea)"/><stop offset="1" stop-color="var(--sea2)"/></radialGradient></defs>
+  <rect width="1000" height="700" fill="url(#g)"/>${waves}
+  ${AREAS.map(bridge).join('')}
+  <g>${island(HUB.x,HUB.y,110,70,'#ffd84d')}<g transform="translate(${HUB.x+6} ${HUB.y+4}) scale(.72)">${hubArt}</g></g>
+  ${AREAS.map(a=>`<g class="isl${a.id===st.sel?' on':''}" data-id="${a.id}" tabindex="0" role="button" aria-label="${a.full}">${island(a.x,a.y,104,64,a.c)}<g transform="translate(${a.x} ${a.y})">${ART[a.id](a.c)}</g></g>`).join('')}
+  ${boat(sel)}
+  <g transform="translate(920 620)" opacity=".85"><circle r="34" fill="none" stroke="#fff" stroke-width="2"/><path d="M0 -30 L7 0 L0 30 L-7 0Z" fill="#fff"/><path d="M0 -30 L7 0 L-7 0Z" fill="#e8505b"/><text y="-40" text-anchor="middle" fill="#fff" font-family="Fredoka" font-size="16">N</text></g>`;
+  map.querySelectorAll('.tag').forEach(t=>t.remove());
+  const hubTag=`<div class="tag" style="--c:#31414d;left:50%;top:${(HUB.y+80)/7}%;cursor:default">Me</div>`;
+  map.insertAdjacentHTML('beforeend',hubTag+AREAS.map(a=>{const p=prog(a.id);return `<button class="tag${a.id===st.sel?' on':''}" data-id="${a.id}" style="--c:${a.c};left:${(a.id==='health'?a.x-178:a.x)/10}%;top:${(a.id==='health'?a.y-14:a.y+76)/7}%">${a.name}<i>${p.d}/${p.n}</i></button>`}).join(''));
+}
+function boat(a){
+  const t=.5,dx=a.x-HUB.x,dy=a.y-HUB.y,L=Math.hypot(dx,dy),x=HUB.x+dx*t-dy/L*44,y=HUB.y+dy*t+dx/L*44;
+  return `<g transform="translate(${x} ${y})"><g class="boat"><path d="M-22 0 h44 l-8 12 h-28z" fill="#fff"/><rect x="-1" y="-30" width="3" height="30" fill="#5c3a22"/><path d="M2 -30 L20 -6 H2Z" fill="${a.c}"/></g></g>`;
+}
+const prog=id=>{const t=st[id].tasks;return{d:t.filter(x=>x.d).length,n:t.length}};
+
+/* --- panel --- */
+const panel=document.getElementById('panel');
+function drawPanel(){
+  const a=byId(st.sel),d=st[a.id];
+  panel.style.setProperty('--c',a.c);
+  panel.innerHTML=`<div class="ph"><div class="dot"><svg viewBox="-70 -130 140 150" width="34" height="34">${ART[a.id]('#fff')}</svg></div><h2>${a.full}</h2></div>
+  <p class="sub">${a.hint}</p>
+  <div class="row mood"><label>How is it going?</label>${[1,2,3,4,5].map(n=>`<button data-m="${n}" class="${d.mood===n?'sel':''}" aria-pressed="${d.mood===n}" aria-label="${n} out of 5">${n}</button>`).join('')}</div>
+  <h3>To do on this island</h3>
+  <ul>${d.tasks.length?d.tasks.map((t,i)=>`<li class="${t.d?'done':''}"><input type="checkbox" id="t-${a.id}-${i}" data-i="${i}" ${t.d?'checked':''}><label for="t-${a.id}-${i}" style="flex:1"><span>${esc(t.t)}</span></label><button class="x" data-del="${i}" aria-label="Remove">×</button></li>`).join(''):'<li class="empty">Nothing here yet. Add the first thing below.</li>'}</ul>
+  <form class="add" id="addf"><input type="text" id="newt" placeholder="Add something…" aria-label="New item for ${a.name}"><button class="btn">Add</button></form>
+  <h3>Notes</h3>
+  <textarea id="note" placeholder="Thoughts, ideas, what you want to change…">${esc(d.note)}</textarea>
+  <div class="foot">${d.sample?'<span class="note">Starter items are examples. Edit them freely.</span>':'<span></span>'}<button class="btn ghost" id="clr">Clear done</button></div>`;
+}
+function drawLegend(){
+  document.getElementById('legend').innerHTML=AREAS.map(a=>{const p=prog(a.id),m=st[a.id].mood;return `<button data-id="${a.id}" style="--c:${a.c}"><div style="flex:1"><b>${a.name}</b><small>${m?'Feels '+m+'/5 · ':''}${p.d} of ${p.n} done</small><div class="bar"><div style="width:${p.n?p.d/p.n*100:0}%"></div></div></div></button>`}).join('');
+  const ms=AREAS.map(a=>st[a.id].mood).filter(Boolean);
+  document.getElementById('avg').textContent=ms.length?(ms.reduce((x,y)=>x+y,0)/ms.length).toFixed(1):'–';
+}
+function all(){drawMap();drawPanel();drawLegend();save()}
+function pick(id){if(!byId(id))return;st.sel=id;all();if(innerWidth<=900)panel.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* --- events --- */
+map.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
+map.addEventListener('keydown',e=>{const g=e.target.closest('.isl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
+document.getElementById('legend').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
+panel.addEventListener('click',e=>{
+  const d=st[st.sel];
+  const m=e.target.closest('[data-m]');if(m){const n=+m.dataset.m;d.mood=d.mood===n?0:n;all();return}
+  const x=e.target.closest('[data-del]');if(x){d.tasks.splice(+x.dataset.del,1);d.sample=false;all();return}
+  if(e.target.id==='clr'){d.tasks=d.tasks.filter(t=>!t.d);all()}
+});
+panel.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]')){st[st.sel].tasks[+e.target.dataset.i].d=e.target.checked;all()}});
+panel.addEventListener('input',e=>{if(e.target.id==='note'){st[st.sel].note=e.target.value;save()}});
+panel.addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('newt'),v=i.value.trim();if(!v)return;st[st.sel].tasks.push({t:v,d:false});all();document.getElementById('newt').focus()});
+all();
+}
+</script>
+</body>
+</html>
