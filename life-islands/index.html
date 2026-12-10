@@ -4,202 +4,349 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My life islands</title>
-<meta name="claude:search" content="An illustrated map of five islands linked by bridges to one central island, each island standing for an area of life: health, work, home and admin, hobbies, and finances. Click an island to open its checklist, rate how that area feels this week and keep notes. Looks like a hand-drawn archipelago or treasure map; also a life wheel, life balance board or personal dashboard.">
+<meta name="claude:search" content="A neon night-mode command centre showing five glowing isometric islands of tall lit buildings linked by light bridges to a central tower: health, work, home and admin, hobbies, and finances. Tap an island to zoom in, rate how that area feels, tick off missions with countdowns and keep notes; a side panel shows the time, on and off duty modes, numbers and a spoken briefing. Looks like a cyberpunk city map or sci-fi HUD; also a life dashboard or life balance board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, warm and calm: a personal place to check in on your life
-   IDEA an illustrated sea chart of a small archipelago, the home island in the middle, bridges out to each area
-   PICTURE the map itself: six islands, each with a little landmark, wooden bridges to the hub, a boat on the chosen route
-   COLOUR deep sea blue ground, warm sand and leaf green islands, one flag colour per area
-   TYPE Fredoka for names, Nunito for text
-   LAYOUT laptop: map left (about 60%), island logbook right; phone: title, map, logbook */
-:root{color-scheme:light dark;--sea:light-dark(#2b8fb8,#0c2d45);--sea2:light-dark(#1f7aa3,#08223a);--bg:light-dark(#eaf6fb,#081a29);--ink:light-dark(#10202b,#e8f3f8);--mute:light-dark(#4b6170,#9db5c4);--card:light-dark(#ffffff,#10283b);--line:light-dark(#cfe3ec,#21435b);--sand:#f3dca6;--sand2:#d9b877;--leaf:#5fb36a;--leaf2:#3f8f4f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE everyday, playful sci-fi: a personal mission control at night
+   IDEA a neon city map in a game HUD, as in the example the person shared: islands of lit towers around one central tower
+   PICTURE isometric hexagon islands with extruded glowing buildings, light bridges to the hub, camera zooms to the chosen island
+   COLOUR night navy ground, one neon per island (pink, blue, amber, violet, mint), hub yellow
+   TYPE Orbitron for names and the clock, Exo 2 for text
+   LAYOUT laptop: tab bar, full-bleed map, HUD floating left, island card floating right; phone: tabs, map, card, HUD */
+:root{color-scheme:dark;--bg:#060a1c;--panel:rgba(12,18,48,.88);--line:#2a3570;--ink:#e9ecff;--mute:#98a2d6;--hub:#ffe14d}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
-.top{padding:22px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px}
-.top h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
-.top p{margin:4px 0 0;color:var(--mute)}
-.score{display:flex;gap:10px;align-items:center;font-weight:700}
-.score b{font:600 34px Fredoka,sans-serif}
-.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 28px;align-items:start}
-.map{position:relative;aspect-ratio:10/7;border-radius:20px;overflow:hidden;background:var(--sea);box-shadow:0 1px 0 var(--line)}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.tag{position:absolute;transform:translate(-50%,0);background:var(--card);color:var(--ink);border:2px solid var(--c,#999);border-radius:999px;padding:3px 12px;font:600 15px Fredoka,sans-serif;white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:32px}
-.tag i{font-style:normal;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;color:var(--mute)}
-.tag.on{background:var(--c);color:#fff}.tag.on i{color:#fff}
-.tag:focus-visible,.isl:focus-visible{outline:3px solid #ffd84d;outline-offset:3px}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Orbitron,"Exo 2",sans-serif;font-weight:800;margin:0;line-height:1.05}
+button{font:inherit;color:inherit}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(2vw,12px);border-bottom:1px solid var(--line);background:#080d26;scrollbar-width:none}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font:600 13px Orbitron,sans-serif;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.tabs button i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tabs button.on{border-color:var(--c,#fff);background:color-mix(in srgb,var(--c,#fff) 18%,transparent)}
+.stage{position:relative;height:calc(100svh - 61px);min-height:560px}
+.map{position:absolute;inset:0;overflow:hidden}
+.map svg{width:100%;height:100%;display:block}
 .isl{cursor:pointer}
-.isl .glow{opacity:0;transition:opacity .3s}
-.isl.on .glow{opacity:1}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;position:sticky;top:12px}
-.ph{display:flex;gap:12px;align-items:center;margin-bottom:6px}
-.ph .dot{width:42px;height:42px;border-radius:12px;background:var(--c);flex:none;display:grid;place-items:center}
-.ph h2{font-size:30px}
-.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.row label{font-weight:700;font-size:15px;margin-right:4px}
-.mood button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 17px Fredoka,sans-serif;cursor:pointer}
-.mood button.sel{background:var(--c);border-color:var(--c);color:#fff}
-h3{font-size:19px;margin:6px 0 8px}
-ul{list-style:none;margin:0 0 10px;padding:0}
-li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
-li input{width:22px;height:22px;accent-color:var(--c);flex:none}
-li span{flex:1;overflow-wrap:anywhere}
-li.done span{text-decoration:line-through;color:var(--mute)}
-li .x{border:0;background:none;color:var(--mute);font-size:20px;width:44px;height:36px;cursor:pointer;border-radius:8px}
-li .x:hover{background:var(--line)}
-.add{display:flex;gap:8px;margin-bottom:14px}
-input[type=text],textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
-textarea{min-height:84px;resize:vertical}
-.btn{font:600 16px Fredoka,sans-serif;border:0;border-radius:12px;padding:0 18px;min-height:44px;background:var(--c);color:#fff;cursor:pointer;flex:none}
-.btn.ghost{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
-.empty{color:var(--mute);font-size:15px;padding:6px 0}
-.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.note{font-size:13px;color:var(--mute)}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;padding:0 max(4vw,16px) 36px}
-.legend button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.legend b{font:600 16px Fredoka,sans-serif;display:block}
-.legend small{color:var(--mute);font-size:13px}
-.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar div{height:100%;background:var(--c)}
-@keyframes bob{50%{transform:translateY(-3px)}}
-.boat{animation:bob 2.4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.boat{animation:none}}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
-@media(max-width:600px){.mood label{width:100%}.tag{font-size:13px;padding:2px 8px;min-height:26px;border-width:1.5px}.tag i{display:none}.map{border-radius:14px}}
+.isl.dim{opacity:.32}
+.isl:focus{outline:none}.isl:focus-visible .rim{stroke-width:6}
+.hud{position:absolute;left:16px;top:16px;bottom:52px;width:330px;display:flex;flex-direction:column;gap:10px;overflow:auto;scrollbar-width:thin}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(6px)}
+.id{border-color:#6f5cff;box-shadow:0 0 0 1px #6f5cff55,0 0 30px #6f5cff33}
+.id h1{font-size:24px;letter-spacing:.18em}
+.clock{font:600 20px Orbitron,sans-serif;margin-top:8px;white-space:nowrap}
+.meta{color:var(--mute);font-size:14px}
+.stars{color:#ff4d8d;letter-spacing:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:12px 0 10px}
+.seg button{flex:1;min-height:36px;border:0;background:none;border-radius:999px;font:600 12px Orbitron,sans-serif;letter-spacing:.05em;cursor:pointer;color:var(--mute)}
+.seg button.on{background:#3d4fd6;color:#fff}
+.acts{display:flex;gap:8px}
+.pill{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--hub);background:transparent;color:var(--hub);font:600 12px Orbitron,sans-serif;letter-spacing:.06em;cursor:pointer}
+.pill.alt{border-color:var(--line);color:var(--ink)}
+.brief{margin-top:10px;font-size:15px;color:#d9ddff;border-left:2px solid var(--hub);padding-left:10px}
+details.card{padding:0}
+details summary{list-style:none;cursor:pointer;padding:14px 16px;font:600 13px Orbitron,sans-serif;letter-spacing:.12em;display:flex;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"▸";color:var(--mute)}
+details[open] summary::after{content:"▾"}
+.dl{padding:0 16px 14px}
+.mrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:14px;cursor:pointer}
+.mrow i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.mrow em{font-style:normal;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.late{color:#ff6b7d!important}
+.num{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.num .bar{height:6px;border-radius:3px;background:#1b2350;overflow:hidden}
+.num .bar div{height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.num b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.det{position:absolute;right:16px;top:16px;width:350px;max-height:calc(100% - 68px);overflow:auto;border-color:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent),0 0 34px color-mix(in srgb,var(--c) 25%,transparent)}
+.det[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.det h2{font-size:20px;letter-spacing:.06em;color:var(--c)}
+.x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:20px;flex:none}
+.det .meta{margin:6px 0 4px}
+.lbl{font:600 12px Orbitron,sans-serif;letter-spacing:.1em;color:var(--mute);margin:14px 0 6px}
+.mood{display:flex;gap:6px}
+.mood button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font:600 15px Orbitron,sans-serif}
+.mood button.on{background:var(--c);border-color:var(--c);color:#060a1c}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:24px minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #1c2557}
+li input{width:20px;height:20px;accent-color:var(--c)}
+li label{overflow-wrap:anywhere;font-size:15px}
+li.done label{text-decoration:line-through;color:var(--mute)}
+li em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+li .rm{width:36px;height:36px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:8px;font-size:18px}
+li .rm:hover{background:#1c2557}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+input[type=text],input[type=datetime-local],textarea{font:16px "Exo 2",sans-serif;color:var(--ink);background:#0a1030;border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input[type=datetime-local]{grid-column:1;color-scheme:dark}
+textarea{min-height:80px;resize:vertical}
+.go{grid-row:1/3;grid-column:2;min-width:64px;border:0;border-radius:10px;background:var(--c);color:#060a1c;font:600 13px Orbitron,sans-serif;cursor:pointer}
+.small{font-size:13px;color:var(--mute);margin-top:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--hub);outline-offset:2px}
+.tick{position:absolute;left:0;right:0;bottom:0;padding:8px max(2vw,12px);background:#080d26cc;border-top:1px solid var(--line);font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow{animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+@media(max-width:900px){
+ .stage{height:auto;min-height:0;display:flex;flex-direction:column}
+ .map{position:relative;height:min(62svh,520px);order:1}
+ .tick{position:static;order:2}
+ .det{order:3}.hud{order:4}
+ .hud,.det{position:static;width:auto;max-height:none;margin:12px}
+ .hud{overflow:visible}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div><h1>My life islands</h1><p>Everything starts from the middle. Tap an island to visit it.</p></div>
-  <div class="score" aria-live="polite"><span>Overall this week</span><b id="avg">–</b><span>/ 5</span></div>
-</header>
-<main class="wrap">
-  <div class="map" id="map"><svg id="sea" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Map of five life islands around a central home island"></svg></div>
-  <section class="panel" id="panel" aria-live="polite"></section>
-</main>
-<nav class="legend" id="legend" aria-label="All islands"></nav>
+<nav class="tabs" id="tabs" aria-label="Islands"></nav>
+<div class="stage">
+  <div class="map" id="map"><svg id="svg" role="img" aria-label="Neon map of five life islands linked by bridges to a central tower"></svg></div>
+  <section class="card det" id="det" hidden aria-live="polite"></section>
+  <aside class="hud">
+    <div class="card id">
+      <h1>MY HQ</h1>
+      <div class="clock" id="clock">--:--</div>
+      <div class="meta">Balance <span class="stars" id="stars">☆☆☆☆☆</span> <span id="avg"></span></div>
+      <div class="seg" role="group" aria-label="Mode" id="mode">
+        <button data-m="auto">AUTO</button><button data-m="on">ON DUTY</button><button data-m="off">OFF DUTY</button>
+      </div>
+      <div class="acts"><button class="pill" id="briefBtn">BRIEF ME</button><button class="pill alt" id="voice">VOICE</button></div>
+      <div class="brief" id="brief" hidden></div>
+    </div>
+    <details class="card" open><summary id="nh">NUMBERS</summary><div class="dl" id="nums"></div></details>
+    <details class="card" open><summary id="mh">MISSIONS</summary><div class="dl" id="miss"></div></details>
+  </aside>
+  <div class="tick" id="tick"></div>
+</div>
 <script>
 {
 const AREAS=[
- {id:'health',name:'Health',full:'Mental & physical health',c:'#e8505b',x:500,y:100,
-  tasks:['Walk 30 minutes','Lights out by 11','10 min breathing or journaling','Book dentist check-up'],hint:'Body and mind: movement, sleep, rest, check-ups.'},
- {id:'work',name:'Work',full:'Work & career',c:'#3466e0',x:805,y:262,
-  tasks:['Plan the top 3 for this week','Update CV with recent project','Ask for feedback on last delivery'],hint:'Your job, growth and the next step.'},
- {id:'home',name:'Home',full:'Home, emails & calendar',c:'#f08c1a',x:705,y:548,
-  tasks:['Inbox to zero (or close)','Review next week’s calendar','Laundry and a quick tidy','Pay attention to that one reply'],hint:'The house, admin, messages and plans.'},
- {id:'hobby',name:'Hobbies',full:'Hobbies',c:'#cf3f8f',x:295,y:548,
-  tasks:['One evening just for fun','Try something new this month'],hint:'What you do because you love it.'},
- {id:'money',name:'Finances',full:'Finances',c:'#1f9a6a',x:195,y:262,
-  tasks:['Check balance and recent spending','Move savings on payday','Cancel one unused subscription'],hint:'Budget, savings, bills and goals.'}
+ {id:'health',name:'Health',full:'Mental & physical health',c:'#ff4d8d',hint:'Body and mind: movement, sleep, rest, check-ups.',
+  tasks:[['Walk 30 minutes',3],['Lights out by 11',5],['10 min breathing or journaling',20],['Book dentist check-up',72]],
+  g:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'},
+ {id:'work',name:'Work',full:'Work & career',c:'#3da5ff',hint:'Your job, growth and the next step.',
+  tasks:[['Plan the top 3 for this week',14],['Update CV with recent project',50],['Ask for feedback on last delivery',30]],
+  g:'M9 6V4h6v2M3 7h18v12H3zM3 12h18'},
+ {id:'home',name:'Home',full:'Home, emails & calendar',c:'#ffb547',hint:'The house, admin, messages and plans.',
+  tasks:[['Inbox to zero (or close)',-2],['Review next week’s calendar',26],['Laundry and a quick tidy',8],['Reply to the important email',4]],
+  g:'M3 6h18v12H3zM3 6l9 7 9-7'},
+ {id:'hobby',name:'Hobbies',full:'Hobbies',c:'#b77bff',hint:'What you do because you love it.',
+  tasks:[['One evening just for fun',48],['Try something new this month',300]],
+  g:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0'},
+ {id:'money',name:'Finances',full:'Finances',c:'#3dffb0',hint:'Budget, savings, bills and goals.',
+  tasks:[['Check balance and recent spending',6],['Move savings on payday',90],['Cancel one unused subscription',40]],
+  g:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15 9c-.5-1-1.6-1.5-3-1.5-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.5 0-2.7-.6-3.2-1.6M12 6v12'}
 ];
-const HUB={x:500,y:372};
-const KEY='life-islands-v1';
+const KEY='life-islands-v1',H=3600e3;
 let st={};
 try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
-for(const a of AREAS){if(!st[a.id])st[a.id]={mood:0,note:'',tasks:a.tasks.map(t=>({t,d:false})),sample:true}}
-if(!st.sel)st.sel='health';
+const now0=Date.now();
+for(const a of AREAS){
+  if(!st[a.id])st[a.id]={mood:0,note:'',sample:true,tasks:a.tasks.map(([t,h])=>({t,d:false,due:now0+h*H}))};
+  if(st[a.id].sample)st[a.id].tasks.forEach((t,i)=>{if(t.due==null&&a.tasks[i])t.due=now0+a.tasks[i][1]*H});
+}
+if(!st.sel||(st.sel!=='overview'&&!AREAS.some(a=>a.id===st.sel)))st.sel='overview';
+if(!st.mode)st.mode='auto';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const byId=id=>AREAS.find(a=>a.id===id);
+const A=id=>AREAS.find(a=>a.id===id);
 
-/* --- landmarks, drawn around 0,0 on top of each island --- */
-const ART={
- health:c=>`<path d="M-48 8 Q-10 -30 40 8Z" fill="#4c9f58"/><rect x="18" y="-48" width="7" height="44" rx="3" fill="#7a5233"/><circle cx="21" cy="-54" r="22" fill="#3f8f4f"/><circle cx="12" cy="-60" r="12" fill="#5fb36a"/>
-   <path d="M-22 -40c-10-14-30-4-20 12l20 18 20-18c10-16-10-26-20-12z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M-30 -28h6l4-8 5 14 4-6h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
- work:c=>`<rect x="-30" y="-78" width="40" height="84" rx="3" fill="${c}"/><rect x="-30" y="-78" width="12" height="84" fill="#000" opacity=".15"/>
-   ${[0,1,2,3,4].map(r=>[0,1].map(k=>`<rect x="${-14+k*12}" y="${-68+r*15}" width="8" height="9" rx="1" fill="#ffe58a"/>`).join('')).join('')}
-   <rect x="14" y="-42" width="26" height="48" rx="3" fill="#2a4fb4"/>${[0,1,2].map(r=>`<rect x="20" y="${-34+r*13}" width="14" height="7" rx="1" fill="#cfe0ff"/>`).join('')}`,
- home:c=>`<rect x="-34" y="-34" width="52" height="40" fill="#fff3df"/><path d="M-42 -32 L-8 -64 L26 -32Z" fill="${c}"/><rect x="-14" y="-16" width="13" height="22" fill="#8a5a36"/><rect x="2" y="-26" width="11" height="10" fill="#9fd3ff"/>
-   <rect x="30" y="-22" width="4" height="28" fill="#7a5233"/><rect x="24" y="-38" width="22" height="16" rx="4" fill="#2c7fd6"/><path d="M27 -34 l8 6 8 -6" fill="none" stroke="#fff" stroke-width="2"/>
-   <g transform="translate(-60 -52)"><rect width="24" height="24" rx="3" fill="#fff" stroke="#c9531c" stroke-width="2"/><rect width="24" height="7" rx="2" fill="#c9531c"/><text x="12" y="20" font-size="12" text-anchor="middle" font-family="Fredoka" fill="#333">12</text></g>`,
- hobby:c=>`<path d="M-30 6 L-8 -40 L14 6Z" fill="#f6efe0"/><path d="M-8 -40 L14 6 L2 6Z" fill="#d9ccb0"/><path d="M-8 6 L-8 -16 L2 6Z" fill="#7a5233"/>
-   <path d="M26 -78 l16 18 -16 18 -16 -18z" fill="${c}"/><path d="M26 -78 v36 M10 -60 h32" stroke="#fff" stroke-width="2"/><path d="M26 -42 q-6 16 4 26 q8 10 -2 22" fill="none" stroke="#7a5233" stroke-width="2"/>`,
- money:c=>`<path d="M-40 -34 L-6 -56 L28 -34Z" fill="${c}"/><rect x="-36" y="-34" width="60" height="6" fill="#178056"/>${[0,1,2,3].map(i=>`<rect x="${-32+i*15}" y="-26" width="7" height="28" fill="#fff6dc"/>`).join('')}<rect x="-40" y="2" width="68" height="6" fill="#178056"/>
-   ${[0,1,2,3].map(i=>`<ellipse cx="44" cy="${4-i*8}" rx="13" ry="5" fill="#f2c230" stroke="#c4931a" stroke-width="2"/>`).join('')}`
-};
-const hubArt=`<rect x="-9" y="-96" width="18" height="90" fill="#fff"/>${[0,1,2].map(i=>`<rect x="-9" y="${-82+i*26}" width="18" height="11" fill="#e8505b"/>`).join('')}<rect x="-13" y="-110" width="26" height="16" rx="3" fill="#31414d"/><circle cy="-102" r="6" fill="#ffd84d"/><path d="M-13 -110 L0 -124 L13 -110Z" fill="#e8505b"/>`;
-
-/* --- the map --- */
-const svg=document.getElementById('sea'),map=document.getElementById('map');
-function island(x,y,rx,ry,glowC){
-  return `<ellipse class="glow" cx="${x}" cy="${y+6}" rx="${rx+22}" ry="${ry+18}" fill="none" stroke="${glowC}" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
-  <ellipse cx="${x}" cy="${y+14}" rx="${rx+14}" ry="${ry+10}" fill="#7fd0e8" opacity=".35"/>
-  <ellipse cx="${x}" cy="${y+8}" rx="${rx}" ry="${ry}" fill="var(--sand2)"/>
-  <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--sand)"/>
-  <ellipse cx="${x-4}" cy="${y-6}" rx="${rx*.78}" ry="${ry*.62}" fill="var(--leaf)"/>
-  <ellipse cx="${x-10}" cy="${y-10}" rx="${rx*.5}" ry="${ry*.32}" fill="#79c783"/>`;
-}
-function bridge(a){
-  const dx=a.x-HUB.x,dy=a.y-HUB.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
-  const x1=HUB.x+ux*95,y1=HUB.y+uy*62,x2=a.x-ux*92,y2=a.y-uy*58;
-  const n=Math.max(4,Math.round(Math.hypot(x2-x1,y2-y1)/16)),px=-uy*13,py=ux*13;
-  let planks='';
-  for(let i=0;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;planks+=`<line x1="${x-px}" y1="${y-py}" x2="${x+px}" y2="${y+py}" stroke="#8a5a36" stroke-width="7" stroke-linecap="round"/>`}
-  return `<g><line x1="${x1}" y1="${y1+8}" x2="${x2}" y2="${y2+8}" stroke="#000" stroke-opacity=".18" stroke-width="28" stroke-linecap="round"/>
-  <line x1="${x1-px}" y1="${y1-py}" x2="${x2-px}" y2="${y2-py}" stroke="#5c3a22" stroke-width="4"/><line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}" stroke="#5c3a22" stroke-width="4"/>${planks}</g>`;
-}
-function drawMap(){
-  let s=0x2f6a;const rnd=()=>(s=s*16807%2147483647)/2147483647;
-  let waves='';for(let i=0;i<46;i++){const x=rnd()*1000,y=rnd()*700;waves+=`<path d="M${x} ${y} q8 -6 16 0 q8 6 16 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>`}
-  const sel=byId(st.sel);
-  svg.innerHTML=`<defs><radialGradient id="g" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="var(--sea)"/><stop offset="1" stop-color="var(--sea2)"/></radialGradient></defs>
-  <rect width="1000" height="700" fill="url(#g)"/>${waves}
-  ${AREAS.map(bridge).join('')}
-  <g>${island(HUB.x,HUB.y,110,70,'#ffd84d')}<g transform="translate(${HUB.x+6} ${HUB.y+4}) scale(.72)">${hubArt}</g></g>
-  ${AREAS.map(a=>`<g class="isl${a.id===st.sel?' on':''}" data-id="${a.id}" tabindex="0" role="button" aria-label="${a.full}">${island(a.x,a.y,104,64,a.c)}<g transform="translate(${a.x} ${a.y})">${ART[a.id](a.c)}</g></g>`).join('')}
-  ${boat(sel)}
-  <g transform="translate(920 620)" opacity=".85"><circle r="34" fill="none" stroke="#fff" stroke-width="2"/><path d="M0 -30 L7 0 L0 30 L-7 0Z" fill="#fff"/><path d="M0 -30 L7 0 L-7 0Z" fill="#e8505b"/><text y="-40" text-anchor="middle" fill="#fff" font-family="Fredoka" font-size="16">N</text></g>`;
-  map.querySelectorAll('.tag').forEach(t=>t.remove());
-  const hubTag=`<div class="tag" style="--c:#31414d;left:50%;top:${(HUB.y+80)/7}%;cursor:default">Me</div>`;
-  map.insertAdjacentHTML('beforeend',hubTag+AREAS.map(a=>{const p=prog(a.id);return `<button class="tag${a.id===st.sel?' on':''}" data-id="${a.id}" style="--c:${a.c};left:${(a.id==='health'?a.x-178:a.x)/10}%;top:${(a.id==='health'?a.y-14:a.y+76)/7}%">${a.name}<i>${p.d}/${p.n}</i></button>`}).join(''));
-}
-function boat(a){
-  const t=.5,dx=a.x-HUB.x,dy=a.y-HUB.y,L=Math.hypot(dx,dy),x=HUB.x+dx*t-dy/L*44,y=HUB.y+dy*t+dx/L*44;
-  return `<g transform="translate(${x} ${y})"><g class="boat"><path d="M-22 0 h44 l-8 12 h-28z" fill="#fff"/><rect x="-1" y="-30" width="3" height="30" fill="#5c3a22"/><path d="M2 -30 L20 -6 H2Z" fill="${a.c}"/></g></g>`;
-}
+/* ---------- isometric geometry ---------- */
+const P=(x,y,z=0)=>[(x-y)*.866,(x+y)*.5-z];
+const pts=a=>a.map(p=>P(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
+const R=380,HR=118,IR=150,TH=22;
+AREAS.forEach((a,i)=>{const t=(-135+i*72)*Math.PI/180;a.gx=R*Math.cos(t);a.gy=R*Math.sin(t)});
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const shade=(c,p)=>`color-mix(in srgb,${c} ${p}%,#070b22)`;
 const prog=id=>{const t=st[id].tasks;return{d:t.filter(x=>x.d).length,n:t.length}};
 
-/* --- panel --- */
-const panel=document.getElementById('panel');
-function drawPanel(){
-  const a=byId(st.sel),d=st[a.id];
-  panel.style.setProperty('--c',a.c);
-  panel.innerHTML=`<div class="ph"><div class="dot"><svg viewBox="-70 -130 140 150" width="34" height="34">${ART[a.id]('#fff')}</svg></div><h2>${a.full}</h2></div>
-  <p class="sub">${a.hint}</p>
-  <div class="row mood"><label>How is it going?</label>${[1,2,3,4,5].map(n=>`<button data-m="${n}" class="${d.mood===n?'sel':''}" aria-pressed="${d.mood===n}" aria-label="${n} out of 5">${n}</button>`).join('')}</div>
-  <h3>To do on this island</h3>
-  <ul>${d.tasks.length?d.tasks.map((t,i)=>`<li class="${t.d?'done':''}"><input type="checkbox" id="t-${a.id}-${i}" data-i="${i}" ${t.d?'checked':''}><label for="t-${a.id}-${i}" style="flex:1"><span>${esc(t.t)}</span></label><button class="x" data-del="${i}" aria-label="Remove">×</button></li>`).join(''):'<li class="empty">Nothing here yet. Add the first thing below.</li>'}</ul>
-  <form class="add" id="addf"><input type="text" id="newt" placeholder="Add something…" aria-label="New item for ${a.name}"><button class="btn">Add</button></form>
-  <h3>Notes</h3>
-  <textarea id="note" placeholder="Thoughts, ideas, what you want to change…">${esc(d.note)}</textarea>
-  <div class="foot">${d.sample?'<span class="note">Starter items are examples. Edit them freely.</span>':'<span></span>'}<button class="btn ghost" id="clr">Clear done</button></div>`;
+function hex(cx,cy,r,c){
+  const v=[...Array(6)].map((_,i)=>{const t=i*Math.PI/3;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]});
+  let s='';
+  for(let i=0;i<6;i++){const j=(i+1)%6,m=(i+.5)*Math.PI/3;
+    if(Math.cos(m)+Math.sin(m)>0)s+=`<polygon points="${pts([[...v[i],0],[...v[j],0],[...v[j],TH],[...v[i],TH]])}" style="fill:${shade(c,Math.cos(m)>Math.sin(m)?14:22)}" stroke="${c}" stroke-opacity=".5"/>`}
+  const top=pts(v.map(p=>[...p,TH]));
+  return s+`<polygon points="${top}" fill="#0d1335"/><polygon class="rim" points="${top}" fill="none" stroke="${c}" stroke-width="3" filter="url(#glow)"/>
+  <polygon points="${pts(v.map(p=>[cx+(p[0]-cx)*.86,cy+(p[1]-cy)*.86,TH]))}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-dasharray="6 8"/>`;
 }
-function drawLegend(){
-  document.getElementById('legend').innerHTML=AREAS.map(a=>{const p=prog(a.id),m=st[a.id].mood;return `<button data-id="${a.id}" style="--c:${a.c}"><div style="flex:1"><b>${a.name}</b><small>${m?'Feels '+m+'/5 · ':''}${p.d} of ${p.n} done</small><div class="bar"><div style="width:${p.n?p.d/p.n*100:0}%"></div></div></div></button>`}).join('');
-  const ms=AREAS.map(a=>st[a.id].mood).filter(Boolean);
-  document.getElementById('avg').textContent=ms.length?(ms.reduce((x,y)=>x+y,0)/ms.length).toFixed(1):'–';
+function box(x,y,w,d,h,c,z=TH){
+  const x1=x+w,y1=y+d,top=z+h;
+  let s=`<polygon points="${pts([[x1,y,z],[x1,y1,z],[x1,y1,top],[x1,y,top]])}" style="fill:${shade(c,16)}" stroke="${c}" stroke-opacity=".55"/>
+  <polygon points="${pts([[x,y1,z],[x1,y1,z],[x1,y1,top],[x,y1,top]])}" style="fill:${shade(c,26)}" stroke="${c}" stroke-opacity=".55"/>
+  <polygon points="${pts([[x,y,top],[x1,y,top],[x1,y1,top],[x,y1,top]])}" style="fill:${shade(c,45)}" stroke="${c}" stroke-width="1.5"/>`;
+  const rows=Math.floor((h-6)/15);
+  for(let r=0;r<rows;r++)for(let k=0;k<3;k++){
+    if(rnd()<.45){const [px,py]=P(x1,y+d*(k+.5)/3,z+10+r*15);s+=`<rect x="${(px-2).toFixed(1)}" y="${(py-3).toFixed(1)}" width="4" height="5" fill="${rnd()<.6?'#fff3c4':c}"/>`}
+    if(rnd()<.45){const [px,py]=P(x+w*(k+.5)/3,y1,z+10+r*15);s+=`<rect x="${(px-2).toFixed(1)}" y="${(py-3).toFixed(1)}" width="4" height="5" fill="${rnd()<.6?'#fff3c4':c}"/>`}
+  }
+  return s;
 }
-function all(){drawMap();drawPanel();drawLegend();save()}
-function pick(id){if(!byId(id))return;st.sel=id;all();if(innerWidth<=900)panel.scrollIntoView({behavior:'smooth',block:'start'})}
+const SLOTS=[[-70,-60],[-5,-78],[-80,5],[-15,-10],[50,-30],[-35,50],[35,30]];
+function islandSVG(a){
+  seed=AREAS.indexOf(a)*977+11;
+  const bs=SLOTS.map(([x,y])=>{const w=28+rnd()*18,d=28+rnd()*18;return{x:a.gx+x,y:a.gy+y,w,d,h:30+rnd()*120}}).sort((p,q)=>(p.x+p.y)-(q.x+q.y));
+  const tall=Math.max(...bs.map(b=>b.h));
+  const [sx,sy]=P(a.gx,a.gy,TH+tall+70),[lx,ly]=a.gx+a.gy<-300?P(a.gx-IR*1.1,a.gy+IR*1.1,0).map((v,i)=>i?v-40:v):P(a.gx+IR*.62,a.gy+IR*.62,0);
+  const p=prog(a.id),w=a.name.length*19+60,m=st[a.id].mood;
+  const g=`<g class="isl${dimmed(a.id)?' dim':''}" data-id="${a.id}" tabindex="0" role="button" aria-label="${a.full}">
+   ${hex(a.gx,a.gy,IR,a.c)}${bs.map(b=>box(b.x,b.y,b.w,b.d,b.h,a.c)).join('')}
+   <line x1="${sx}" y1="${sy+26}" x2="${sx}" y2="${sy+64}" stroke="${a.c}" stroke-opacity=".6"/>
+   <circle cx="${sx}" cy="${sy}" r="26" fill="#0b1033" stroke="${a.c}" stroke-width="2.5" filter="url(#glow)"/>
+   <path d="${a.g}" transform="translate(${sx-14} ${sy-14}) scale(1.17)" fill="none" stroke="${a.c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>`;
+  LABELS+=`<g class="isl" data-id="${a.id}"${dimmed(a.id)?' opacity=".35"':''} transform="translate(${lx} ${ly+40})"><rect x="${-w/2}" y="-24" width="${w}" height="40" rx="20" fill="#080d28" stroke="${a.c}" stroke-width="2"/>
+   <text y="3" text-anchor="middle" font-family="Orbitron" font-weight="800" font-size="20" letter-spacing="3" fill="${a.c}">${a.name.toUpperCase()}</text>
+   <text y="42" text-anchor="middle" font-family="Exo 2" font-size="18" fill="#b8c0ee" paint-order="stroke" stroke="#060a1c" stroke-width="4">${p.d}/${p.n} done${m?' · '+m+'/5':''}</text></g>`;
+  return g;
+}
+function hubSVG(){
+  const c='#ffe14d';let s=hex(0,0,HR,c);
+  seed=3;
+  s+=box(-60,-60,34,34,40,'#6f5cff')+box(28,-58,30,30,55,'#6f5cff')+box(-64,24,30,30,35,'#6f5cff');
+  let z=TH;
+  for(const [o,h] of [[-22,150],[-16,80],[-10,60]]){s+=box(o,o,-o*2,-o*2,h,c,z);z+=h}
+  const [rx,ry]=P(0,0,TH+110);
+  s+=`<ellipse cx="${rx}" cy="${ry}" rx="62" ry="31" fill="none" stroke="${c}" stroke-width="2.5" filter="url(#glow)"/>`;
+  const [bx,by]=P(0,0,z+18);s+=`<circle cx="${bx}" cy="${by}" r="9" fill="${c}" filter="url(#glow)"/>`;
+  const [lx,ly]=P(HR*.62,HR*.62,0);
+  LABELS+=`<g class="isl" data-id="overview" transform="translate(${lx} ${ly+40})"><rect x="-38" y="-24" width="76" height="40" rx="20" fill="#080d28" stroke="${c}" stroke-width="2"/><text y="3" text-anchor="middle" font-family="Orbitron" font-weight="800" font-size="20" letter-spacing="3" fill="${c}">ME</text></g>`;
+  return `<g class="isl" data-id="overview" aria-label="Me, back to overview">${s}</g>`;
+}
+function bridge(a){
+  const L=Math.hypot(a.gx,a.gy),ux=a.gx/L,uy=a.gy/L,px=-uy*12,py=ux*12;
+  const s0=[ux*HR*.9,uy*HR*.9],s1=[a.gx-ux*IR*.9,a.gy-uy*IR*.9];
+  const rail=o=>`<polyline points="${pts([[s0[0]+px*o,s0[1]+py*o,TH],[s1[0]+px*o,s1[1]+py*o,TH]])}" stroke="${a.c}" stroke-opacity=".7" stroke-width="2.5" fill="none"/>`;
+  return `<g${dimmed(a.id)?' opacity=".35"':''}>${rail(1)}${rail(-1)}<polyline class="flow" points="${pts([[...s0,TH],[...s1,TH]])}" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 18" fill="none"/></g>`;
+}
+function grid(){
+  let s='';for(let k=-900;k<=900;k+=90){s+=`<polyline points="${pts([[k,-900],[k,900]])}"/><polyline points="${pts([[-900,k],[900,k]])}"/>`}
+  return `<g stroke="#2a3aa0" stroke-opacity=".22" fill="none">${s}</g>`;
+}
+function lights(){
+  seed=99;let s='';const cols=['#fff3c4','#3da5ff','#ff4d8d','#b77bff','#ffe14d'];
+  for(let i=0;i<260;i++){const x=(rnd()-.5)*2000,y=(rnd()-.5)*1300;if(Math.hypot(x,y*1.3)<520)continue;s+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${rnd()<.8?3:6}" height="${rnd()<.7?3:10}" fill="${cols[i%5]}" opacity="${(.25+rnd()*.6).toFixed(2)}"/>`}
+  return s;
+}
+const svg=document.getElementById('svg');let LABELS='';
+function dimmed(id){const on=onDuty();return (!on&&id==='work')||(on&&id==='hobby')}
+function drawMap(){
+  const order=[...AREAS].sort((p,q)=>(p.gx+p.gy)-(q.gx+q.gy));
+  const back=order.filter(a=>a.gx+a.gy<0),front=order.filter(a=>a.gx+a.gy>=0);
+  LABELS='';const body=AREAS.map(bridge).join('')+back.map(islandSVG).join('')+hubSVG()+front.map(islandSVG).join('');
+  svg.innerHTML=`<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="sky" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#141c55"/><stop offset="1" stop-color="#060a1c"/></radialGradient></defs>
+  <rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#sky)"/>${lights()}${grid()}
+  ${body}${LABELS}`;
+}
 
-/* --- events --- */
-map.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
-map.addEventListener('keydown',e=>{const g=e.target.closest('.isl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
-document.getElementById('legend').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
-panel.addEventListener('click',e=>{
-  const d=st[st.sel];
-  const m=e.target.closest('[data-m]');if(m){const n=+m.dataset.m;d.mood=d.mood===n?0:n;all();return}
-  const x=e.target.closest('[data-del]');if(x){d.tasks.splice(+x.dataset.del,1);d.sample=false;all();return}
-  if(e.target.id==='clr'){d.tasks=d.tasks.filter(t=>!t.d);all()}
+/* ---------- camera ---------- */
+let cam=[-720,-520,1440,1000],anim=0;
+function bounds(){const b=svg.querySelectorAll('.isl');let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.forEach(g=>{const r=g.getBBox();x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.width);y1=Math.max(y1,r.y+r.height)});return[x0,y0,x1-x0,y1-y0]}
+function target(){
+  const W=svg.clientWidth||1000,Hh=svg.clientHeight||700,wide=innerWidth>900;
+  let b,l=0,r=0;
+  if(st.sel==='overview'){b=bounds();const m=30;b=[b[0]-m,b[1]-m,b[2]+2*m,b[3]+2*m];if(wide)l=346}
+  else{const g=svg.querySelector(`.isl[data-id="${st.sel}"]`).getBBox();b=[g.x-120,g.y-90,g.width+240,g.height+200];if(wide){l=346;r=380}}
+  const ah=Math.max(200,Hh-40),aw=Math.max(200,W-l-r),k=Math.max(b[2]/aw,b[3]/ah),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;
+  return[cx-(l+aw/2)*k,cy-ah/2*k,W*k,Hh*k];
+}
+function moveCam(instant){
+  const to=target(),from=[...cam],t0=performance.now(),dur=instant||matchMedia('(prefers-reduced-motion: reduce)').matches?0:650;
+  cancelAnimationFrame(anim);
+  const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    cam=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',cam.map(n=>n.toFixed(1)).join(' '));if(k<1)anim=requestAnimationFrame(step)};
+  if(!dur){step(t0);return}
+  anim=requestAnimationFrame(step);
+}
+const ro=new ResizeObserver(()=>moveCam(true));ro.observe(svg);
+
+/* ---------- time helpers ---------- */
+function onDuty(){if(st.mode==='on')return true;if(st.mode==='off')return false;const d=new Date(),h=d.getHours(),w=d.getDay();return w>0&&w<6&&h>=9&&h<18}
+function left(due){if(due==null)return{s:'no date',late:false};const ms=due-Date.now(),late=ms<0,m=Math.round(Math.abs(ms)/6e4);
+  const s=m<60?m+'m':m<1440?Math.floor(m/60)+'h '+(m%60)+'m':Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h';return{s:late?'late '+s:s,late}}
+function open(){const out=[];for(const a of AREAS){if(dimmed(a.id))continue;st[a.id].tasks.forEach((t,i)=>{if(!t.d)out.push({a,t,i})})}
+  return out.sort((p,q)=>(p.t.due??9e15)-(q.t.due??9e15))}
+const pad=n=>String(n).padStart(2,'0');
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const localInput=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+
+/* ---------- HUD ---------- */
+function drawHud(){
+  const d=new Date();
+  document.getElementById('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}  ${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+  const ms=AREAS.map(a=>st[a.id].mood).filter(Boolean),avg=ms.length?ms.reduce((x,y)=>x+y,0)/ms.length:0,r=Math.round(avg);
+  document.getElementById('stars').textContent='★'.repeat(r)+'☆'.repeat(5-r);
+  document.getElementById('avg').textContent=avg?avg.toFixed(1)+' / 5':'(rate your islands)';
+  document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('on',b.dataset.m===st.mode);b.setAttribute('aria-pressed',b.dataset.m===st.mode)});
+  document.getElementById('nums').innerHTML=AREAS.map(a=>{const p=prog(a.id),m=st[a.id].mood;
+    return `<div class="num" style="--c:${a.c}"><span>${a.name}</span><div class="bar"><div style="width:${p.n?p.d/p.n*100:0}%"></div></div><b>${p.d}/${p.n}${m?' · '+m+'★':''}</b></div>`}).join('');
+  const list=open();
+  document.getElementById('mh').textContent=`MISSIONS (${list.length})`;
+  document.getElementById('miss').innerHTML=list.slice(0,12).map(m=>{const l=left(m.t.due);
+    return `<div class="mrow" style="--c:${m.a.c}" data-go="${m.a.id}"><i></i><span>${esc(m.t.t)}</span><em class="${l.late?'late':''}">${l.s}</em></div>`}).join('')
+    ||'<div class="meta">All clear. Nothing open right now.</div>';
+  const nx=list[0];
+  document.getElementById('tick').textContent=(nx?`Next mission: ${nx.t.t} on ${nx.a.name}, ${left(nx.t.due).s}.`:'No open missions.')+` Mode: ${onDuty()?'on duty':'off duty'}${st.mode==='auto'?' (auto, weekdays 9 to 6)':''}. Saved on this device.`;
+}
+function briefText(){
+  const d=new Date(),h=d.getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const list=open(),t=Date.now(),late=list.filter(m=>m.t.due!=null&&m.t.due<t),soon=list.filter(m=>m.t.due!=null&&m.t.due>=t&&m.t.due-t<24*H);
+  let s=`${g}. You're ${onDuty()?'on duty':'off duty'}, with ${list.length} open mission${list.length===1?'':'s'}`;
+  s+=late.length||soon.length?`: ${late.length} late and ${soon.length} due in the next 24 hours.`:'.';
+  const nx=list.find(m=>m.t.due!=null&&m.t.due>=t);if(nx)s+=` Next up: ${nx.t.t} on ${nx.a.name}, in ${left(nx.t.due).s}.`;
+  if(late[0])s+=` Oldest late one: ${late[0].t.t}.`;
+  const rated=AREAS.filter(a=>st[a.id].mood);
+  if(rated.length){const lo=rated.reduce((p,q)=>st[q.id].mood<st[p.id].mood?q:p);if(st[lo.id].mood<=3)s+=` ${lo.name} feels lowest at ${st[lo.id].mood} out of 5, so give it some time.`}
+  else s+=' Rate each island from 1 to 5 to see your balance.';
+  return s;
+}
+
+/* ---------- island card ---------- */
+const det=document.getElementById('det');
+function drawDet(){
+  if(st.sel==='overview'){det.hidden=true;return}
+  const a=A(st.sel),d=st[a.id];det.hidden=false;det.style.setProperty('--c',a.c);
+  det.innerHTML=`<div class="dh"><h2>${a.full.toUpperCase()}</h2><button class="x" id="close" aria-label="Back to overview">×</button></div>
+  <p class="meta">${a.hint}</p>
+  <div class="lbl">HOW IS IT GOING?</div>
+  <div class="mood">${[1,2,3,4,5].map(n=>`<button data-mood="${n}" class="${d.mood===n?'on':''}" aria-pressed="${d.mood===n}" aria-label="${n} out of 5">${n}</button>`).join('')}</div>
+  <div class="lbl">MISSIONS</div>
+  <ul>${d.tasks.length?d.tasks.map((t,i)=>{const l=left(t.due);return `<li class="${t.d?'done':''}"><input type="checkbox" id="t-${a.id}-${i}" data-i="${i}" ${t.d?'checked':''}><label for="t-${a.id}-${i}">${esc(t.t)}</label><em class="${l.late&&!t.d?'late':''}">${t.d?'done':l.s}</em><button class="rm" data-rm="${i}" aria-label="Remove">×</button></li>`}).join(''):'<li class="meta" style="display:block">No missions yet. Add one below.</li>'}</ul>
+  <form class="add" id="addf"><input type="text" id="nt" placeholder="New mission…" aria-label="New mission"><input type="datetime-local" id="nd" aria-label="Due" value="${localInput(Date.now()+24*H)}"><button class="go">ADD</button></form>
+  <div class="lbl">NOTES</div>
+  <textarea id="note" placeholder="Thoughts, ideas, what you want to change…">${esc(d.note)}</textarea>
+  ${d.sample?'<div class="small">Starter missions are examples with sample due times. Edit or remove them.</div>':''}`;
+}
+function drawTabs(){
+  document.getElementById('tabs').innerHTML=[{id:'overview',name:'Overview',c:'#e9ecff'},...AREAS].map(a=>`<button data-go="${a.id}" style="--c:${a.c}" class="${st.sel===a.id?'on':''}" aria-pressed="${st.sel===a.id}">${a.id==='overview'?'':'<i></i>'}${a.name.toUpperCase()}</button>`).join('');
+}
+function all(){drawTabs();drawMap();drawHud();drawDet();save()}
+function pick(id){st.sel=id;all();moveCam();if(innerWidth<=900&&id!=='overview')det.scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go){pick(go.dataset.go);return}
+  const g=e.target.closest('.isl');if(g){pick(g.dataset.id===st.sel?'overview':g.dataset.id);return}
+  const m=e.target.closest('#mode button');if(m){st.mode=m.dataset.m;all();return}
 });
-panel.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]')){st[st.sel].tasks[+e.target.dataset.i].d=e.target.checked;all()}});
-panel.addEventListener('input',e=>{if(e.target.id==='note'){st[st.sel].note=e.target.value;save()}});
-panel.addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('newt'),v=i.value.trim();if(!v)return;st[st.sel].tasks.push({t:v,d:false});all();document.getElementById('newt').focus()});
-all();
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.isl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sel!=='overview')pick('overview')});
+det.addEventListener('click',e=>{
+  const d=st[st.sel];if(!d)return;
+  if(e.target.closest('#close')){pick('overview');return}
+  const mo=e.target.closest('[data-mood]');if(mo){const n=+mo.dataset.mood;d.mood=d.mood===n?0:n;all();return}
+  const rm=e.target.closest('[data-rm]');if(rm){d.tasks.splice(+rm.dataset.rm,1);d.sample=false;all()}
+});
+det.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]')){st[st.sel].tasks[+e.target.dataset.i].d=e.target.checked;all()}});
+det.addEventListener('input',e=>{if(e.target.id==='note'){st[st.sel].note=e.target.value;save()}});
+det.addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('nt').value.trim(),dv=document.getElementById('nd').value;if(!t)return;
+  const due=dv?new Date(dv).getTime():null;st[st.sel].tasks.push({t,d:false,due:Number.isFinite(due)?due:null});all();document.getElementById('nt').focus()});
+const briefEl=document.getElementById('brief');
+document.getElementById('briefBtn').addEventListener('click',()=>{briefEl.hidden=false;briefEl.textContent=briefText()});
+document.getElementById('voice').addEventListener('click',()=>{const t=briefText();briefEl.hidden=false;briefEl.textContent=t;
+  try{if(!window.speechSynthesis)throw 0;const u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){briefEl.textContent=t+' (Voice isn’t available in this browser.)'}});
+const timer=setInterval(drawHud,30000);
+all();moveCam(true);
 }
 </script>
 </body>
